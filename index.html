@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<!-- saved from url=(0058)file:///C:/Users/anne/OneDrive/Desktop/APP/index.html.html -->
+<html lang="zh-TW"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>醫學英文字根系統｜200核心結構</title>
+<link href="./index_files/css2" rel="stylesheet">
+<style>
+:root{
+  --bg:#07101E;--s1:#0C1828;--s2:#111F32;--card:#14233A;--bdr:#1A2E46;
+  --txt:#E0E8F5;--dim:#5A7A9A;--gold:#D4A017;--gold2:#B88010;
+  --ok:#1D9E75;--bad:#C53030;--blue:#3B82F6;--purple:#7C5CBF;
+  --organ:#3B82F6;--immune:#8B5CF6;--biochem:#22C55E;--clinical:#F59E0B;
+  --prefix:#EC4899;--suffix:#14B8A6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Space Grotesk','Noto Sans TC',sans-serif;min-height:100vh;}
+
+/* ── TOP BAR ── */
+.topbar{
+  position:sticky;top:0;z-index:200;background:var(--s1);
+  border-bottom:1px solid var(--bdr);padding:12px 18px;
+  display:flex;align-items:center;gap:12px;backdrop-filter:blur(14px);
+}
+.brand{font-size:18px;font-weight:800;color:var(--gold);flex-shrink:0;letter-spacing:-0.3px;}
+.brand span{color:var(--txt);font-weight:400;font-size:14px;}
+
+/* Search */
+.sw{flex:1;max-width:420px;position:relative;}
+.sw input{width:100%;padding:9px 38px 9px 14px;background:var(--card);border:1.5px solid var(--bdr);border-radius:10px;color:var(--txt);font-size:13px;font-family:inherit;outline:none;transition:.2s;}
+.sw input:focus{border-color:var(--gold);}
+.sw input::placeholder{color:var(--dim);}
+.sw .si{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none;font-size:15px;}
+.sw .sc{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--dim);cursor:pointer;background:none;border:none;font-size:14px;display:none;}
+.sr{display:none;position:absolute;top:calc(100% + 7px);left:0;right:0;background:var(--s2);border:1px solid var(--bdr);border-radius:13px;max-height:400px;overflow-y:auto;z-index:400;box-shadow:0 14px 40px rgba(0,0,0,.55);}
+.sr-item{padding:11px 15px;cursor:pointer;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:11px;transition:.15s;}
+.sr-item:last-child{border-bottom:none;}
+.sr-item:hover{background:rgba(212,160,23,.07);}
+.sr-word{font-size:14px;font-weight:600;}
+.sr-sub{font-size:11px;color:var(--dim);margin-top:2px;}
+.sr-badge{font-size:10px;font-weight:700;border-radius:5px;padding:2px 8px;flex-shrink:0;}
+.sr-speak{background:none;border:none;cursor:pointer;font-size:17px;padding:3px 5px;border-radius:6px;transition:.15s;color:var(--dim);}
+.sr-speak:hover{background:rgba(212,160,23,.15);color:var(--gold);}
+
+/* NAV */
+.nav{display:flex;background:var(--s1);border-bottom:1px solid var(--bdr);overflow-x:auto;scrollbar-width:none;}
+.nav::-webkit-scrollbar{display:none;}
+.nb{flex:none;padding:11px 17px;font-size:13px;font-weight:600;border:none;background:none;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;transition:.2s;white-space:nowrap;font-family:inherit;}
+.nb.on{color:var(--gold);border-bottom-color:var(--gold);}
+.nb:hover:not(.on){color:var(--txt);}
+
+/* PAGES */
+.pg{display:none;padding:18px;max-width:1000px;margin:0 auto;}
+.pg.on{display:block;}
+
+/* FILTER ROW */
+.frow{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
+.chip{padding:5px 12px;border-radius:18px;border:1px solid var(--bdr);background:transparent;cursor:pointer;font-size:12px;color:var(--dim);transition:.15s;font-family:inherit;}
+.chip.on{color:#07101E;border-color:transparent;font-weight:700;}
+.chip.organ.on{background:var(--organ);}
+.chip.immune.on{background:var(--immune);}
+.chip.biochem.on{background:var(--biochem);}
+.chip.clinical.on{background:var(--clinical);}
+.chip.prefix.on{background:var(--prefix);}
+.chip.suffix.on{background:var(--suffix);}
+.chip.all.on{background:var(--gold);}
+.chip:hover:not(.on){border-color:var(--gold);color:var(--gold);}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:9px;}
+.rc{background:var(--card);border:1.5px solid var(--bdr);border-radius:12px;padding:13px;cursor:pointer;transition:.2s;position:relative;}
+.rc:hover{border-color:var(--gold);background:var(--s2);}
+.rc.known{border-left:3px solid var(--ok);}
+.rc.learning{border-left:3px solid var(--gold);}
+.rc-badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:8px;margin-bottom:6px;font-weight:600;}
+.rc-badge.organ{background:#0A2040;color:var(--organ);}
+.rc-badge.immune{background:#1A0A40;color:var(--immune);}
+.rc-badge.biochem{background:#081A10;color:var(--biochem);}
+.rc-badge.clinical{background:#201400;color:var(--clinical);}
+.rc-badge.prefix{background:#200A18;color:var(--prefix);}
+.rc-badge.suffix{background:#001A1A;color:var(--suffix);}
+.rc-root{font-size:19px;font-weight:800;color:var(--gold);letter-spacing:1px;}
+.rc-zh{font-size:12px;color:var(--dim);margin-top:2px;}
+.rc-ex{font-size:10px;color:var(--blue);margin-top:5px;}
+.rc-stars{font-size:10px;color:var(--gold);margin-top:4px;}
+.rc-dot{position:absolute;top:10px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--bdr);}
+.rc-dot.known{background:var(--ok);}
+.rc-dot.learning{background:var(--gold);}
+
+/* MODAL */
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:300;display:none;align-items:center;justify-content:center;padding:14px;}
+.moverlay.on{display:flex;}
+.mbox{background:var(--s1);border-radius:18px;width:min(600px,96vw);max-height:88vh;overflow-y:auto;padding:22px;border:1px solid var(--bdr);}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.m-root{font-size:32px;font-weight:800;color:var(--gold);letter-spacing:2px;}
+.m-zh{font-size:15px;color:var(--dim);margin-top:2px;}
+.m-ipa{font-size:12px;color:var(--blue);margin-top:3px;}
+.m-speak{background:none;border:none;cursor:pointer;font-size:28px;margin-left:8px;vertical-align:middle;transition:.15s;}
+.m-speak:hover{transform:scale(1.15);}
+.mem-box{background:rgba(212,160,23,.08);border:1px solid rgba(212,160,23,.2);border-radius:10px;padding:12px 15px;margin:12px 0;font-size:13px;color:#C8A040;line-height:1.7;}
+.mem-box::before{content:'💡 ';font-size:14px;}
+
+/* Derivs table */
+.dtable{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;}
+.dtable th{text-align:left;padding:6px 8px;color:var(--dim);font-weight:600;border-bottom:1px solid var(--bdr);font-size:11px;text-transform:uppercase;letter-spacing:.4px;}
+.dtable td{padding:9px 8px;border-bottom:1px solid rgba(26,46,70,.5);vertical-align:top;}
+.dtable tr:hover td{background:rgba(212,160,23,.03);}
+.dt-word{font-weight:700;color:var(--txt);}
+.dt-speak{background:none;border:none;cursor:pointer;font-size:16px;padding:2px 4px;border-radius:5px;transition:.15s;vertical-align:middle;}
+.dt-speak:hover{background:rgba(212,160,23,.15);}
+.dt-ipa{color:var(--blue);font-size:11px;display:block;margin-top:2px;}
+.dt-zh{color:var(--gold);}
+.dt-mem{color:#705020;font-size:11px;line-height:1.5;margin-top:3px;}
+.m-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.btn{padding:8px 17px;border-radius:8px;font-size:13px;font-weight:600;border:none;cursor:pointer;font-family:inherit;transition:.2s;}
+.btn-ok{background:#0A4A38;color:#B0F0D8;}
+.btn-ok:hover{background:var(--ok);}
+.btn-learn{background:#4A3000;color:#F0C870;}
+.btn-learn:hover{background:var(--gold2);}
+.btn-close{background:var(--card);color:var(--txt);border:1px solid var(--bdr);}
+.btn-close:hover{border-color:var(--gold);}
+.btn-x{background:none;border:none;color:var(--dim);cursor:pointer;font-size:20px;padding:2px 6px;}
+.btn-x:hover{color:var(--txt);}
+
+/* QUIZ */
+.qwrap{max-width:580px;margin:0 auto;}
+.qbar{height:4px;background:var(--bdr);border-radius:3px;margin-bottom:14px;overflow:hidden;}
+.qbar-fill{height:100%;background:linear-gradient(90deg,var(--purple),#A078E8);border-radius:3px;transition:.3s;}
+.qstats{display:flex;gap:20px;justify-content:center;margin-bottom:14px;font-size:13px;color:var(--dim);}
+.qstat-v{font-size:22px;font-weight:700;color:var(--txt);display:block;}
+.qcard{background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:28px;text-align:center;margin-bottom:12px;}
+.qcard-word{font-size:38px;font-weight:800;color:var(--gold);letter-spacing:3px;margin-bottom:6px;}
+.qcard-sub{font-size:13px;color:var(--dim);margin-bottom:6px;}
+.qcard-speak{background:none;border:none;cursor:pointer;font-size:24px;margin-bottom:16px;}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
+.qopt{padding:12px;border:1.5px solid var(--bdr);border-radius:9px;background:var(--card);color:var(--txt);cursor:pointer;font-size:13px;font-family:inherit;transition:.15s;}
+.qopt:hover:not(:disabled){background:var(--s2);border-color:var(--gold);}
+.qopt.ok{background:#082A1E;color:#80E8C0;border-color:var(--ok);}
+.qopt.bad{background:#2A0808;color:#F0A0A0;border-color:#C04040;}
+.qopt:disabled{cursor:default;}
+.q-next{padding:10px 26px;background:var(--purple);color:#EEE8FF;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-family:inherit;display:none;margin-top:4px;}
+.q-next:hover{background:#9070D0;}
+
+/* PROGRESS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;margin-bottom:18px;}
+.scard{background:var(--card);border-radius:9px;padding:13px;text-align:center;}
+.scard-v{font-size:24px;font-weight:700;}
+.scard-l{font-size:11px;color:var(--dim);margin-top:3px;}
+.prog-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px;}
+.prog-lbl{min-width:75px;color:var(--dim);font-size:12px;}
+.prog-track{flex:1;height:7px;background:var(--bdr);border-radius:4px;overflow:hidden;}
+.prog-bar{height:100%;border-radius:4px;transition:.5s;}
+.stitle{font-size:14px;font-weight:700;color:var(--dim);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--bdr);text-transform:uppercase;letter-spacing:.5px;}
+
+/* FLASHCARD */
+.fc-mode{max-width:500px;margin:0 auto;}
+.fc-meta{display:flex;gap:14px;background:var(--s2);border:1px solid var(--bdr);border-radius:10px;padding:11px 15px;margin-bottom:14px;align-items:center;flex-wrap:wrap;}
+.fc-mi{display:flex;flex-direction:column;align-items:center;}
+.fc-ml{font-size:10px;color:var(--dim);}
+.fc-mv{font-size:20px;font-weight:700;color:var(--gold);}
+.fcp{height:4px;background:var(--bdr);border-radius:3px;margin-bottom:12px;}
+.fcp-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:3px;transition:.3s;}
+.fc-ctr{font-size:11px;color:var(--dim);text-align:center;margin-bottom:11px;}
+.fc-wrap{perspective:1100px;width:100%;}
+.fc-inner{width:100%;height:300px;position:relative;transform-style:preserve-3d;transition:.55s cubic-bezier(.4,0,.2,1);cursor:pointer;}
+.fc-inner.flip{transform:rotateY(180deg);}
+.face{position:absolute;inset:0;border-radius:16px;padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;text-align:center;border:1px solid var(--bdr);}
+.front{background:var(--card);}
+.back{background:linear-gradient(135deg,var(--card),#151E30);transform:rotateY(180deg);}
+.fc-badge-sm{font-size:10px;font-weight:700;border-radius:5px;padding:2px 9px;margin-bottom:10px;}
+.fc-big{font-size:48px;font-weight:800;color:var(--gold);letter-spacing:2px;margin-bottom:6px;}
+.fc-ipa{font-size:13px;color:var(--blue);font-style:italic;margin-bottom:7px;}
+.fc-speak-btn{background:none;border:none;cursor:pointer;font-size:22px;margin-bottom:8px;transition:.15s;}
+.fc-speak-btn:hover{transform:scale(1.15);}
+.fc-hint{font-size:11px;color:var(--dim);}
+.fc-zh{font-size:22px;font-weight:700;color:var(--gold);margin-bottom:12px;}
+.fc-mem{background:rgba(212,160,23,.08);border:1px solid rgba(212,160,23,.18);border-radius:8px;padding:9px 13px;font-size:12px;color:#C09040;line-height:1.6;width:100%;text-align:left;}
+.fc-btns{display:none;gap:9px;justify-content:center;margin-top:13px;}
+.fc-tap{font-size:11px;color:var(--dim);text-align:center;margin-top:7px;}
+.mla{margin-left:auto;display:flex;gap:7px;}
+.btn-sm{padding:7px 11px;font-size:11px;}
+.btn-bad{background:rgba(197,48,48,.15);color:#F0A0A0;border:1px solid #C03030;}
+.btn-bad:hover{background:rgba(197,48,48,.3);}
+.btn-okk{background:rgba(29,158,117,.15);color:#80E0C0;border:1px solid var(--ok);}
+.btn-okk:hover{background:rgba(29,158,117,.3);}
+.btn-skip{background:var(--card);color:var(--dim);border:1px solid var(--bdr);font-size:11px;padding:7px 10px;}
+.result-box{text-align:center;padding:34px;background:var(--card);border-radius:16px;border:1px solid var(--bdr);}
+.result-stars{font-size:30px;letter-spacing:4px;margin-bottom:6px;}
+.result-score{font-size:56px;font-weight:800;color:var(--gold);}
+.result-msg{font-size:14px;color:var(--dim);margin-bottom:18px;}
+.btn-gold{background:var(--gold);color:#07101E;}
+.btn-gold:hover{background:var(--gold2);}
+
+/* COMBO */
+.combo{display:none;position:fixed;top:68px;right:14px;background:var(--gold);color:#07101E;font-weight:800;font-size:13px;border-radius:9px;padding:7px 13px;z-index:600;animation:cpop .45s ease;}
+@keyframes cpop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.2)}100%{opacity:1;transform:scale(1)}}
+
+@media(max-width:560px){
+  .grid{grid-template-columns:repeat(2,1fr);}
+  .qopts{grid-template-columns:1fr;}
+  .fc-big{font-size:36px;}
+  .fc-inner{height:280px;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">醫學字根<span>系統</span></div>
+  <div class="sw" id="searchWrap">
+    <input type="text" id="searchInput" placeholder="搜尋字根 / 衍生詞 / 中文…" autocomplete="off" oninput="handleSearch()" onfocus="showSR()">
+    <span class="si" id="sIcon">🔍</span>
+    <button class="sc" id="sClear" onclick="clearSearch()">✕</button>
+    <div class="sr" id="searchResults"></div>
+  </div>
+  <div style="flex-shrink:0;font-size:12px;color:var(--dim);white-space:nowrap;">42字根·210詞</div>
+</div>
+
+<div class="nav">
+  <button class="nb on" onclick="gp(&#39;browse&#39;,this)">📚 字根瀏覽</button>
+  <button class="nb" onclick="gp(&#39;flash&#39;,this)">🃏 閃卡</button>
+  <button class="nb" onclick="gp(&#39;quiz&#39;,this)">🧠 測驗</button>
+  <button class="nb" onclick="gp(&#39;progress&#39;,this)">📊 進度</button>
+</div>
+
+<div id="comboBadge" class="combo"></div>
+
+<!-- BROWSE -->
+<div class="pg on" id="pg-browse">
+  <div class="frow">
+    <span class="chip all on" onclick="setFilter(this,&#39;all&#39;)">全部</span>
+    <span class="chip organ" onclick="setFilter(this,&#39;organ&#39;)">器官字根</span>
+    <span class="chip immune" onclick="setFilter(this,&#39;immune&#39;)">免疫/腫瘤</span>
+    <span class="chip biochem" onclick="setFilter(this,&#39;biochem&#39;)">生化代謝</span>
+    <span class="chip clinical" onclick="setFilter(this,&#39;clinical&#39;)">臨床字根</span>
+    <span class="chip prefix" onclick="setFilter(this,&#39;prefix&#39;)">字首</span>
+    <span class="chip suffix" onclick="setFilter(this,&#39;suffix&#39;)">字尾</span>
+  </div>
+  <div class="grid" id="cardsGrid"><div class="rc" onclick="openModal(&#39;CARDI&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge organ">器官字根</div>
+      <div class="rc-root">CARDI</div>
+      <div class="rc-zh">心臟</div>
+      <div class="rc-ex">myocardial infarction</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;ANGI&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge organ">器官字根</div>
+      <div class="rc-root">ANGI</div>
+      <div class="rc-zh">血管</div>
+      <div class="rc-ex">angiography</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;HEMAT&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge organ">器官字根</div>
+      <div class="rc-root">HEMAT</div>
+      <div class="rc-zh">血液</div>
+      <div class="rc-ex">hematopoiesis</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;NEUR&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge organ">器官字根</div>
+      <div class="rc-root">NEUR</div>
+      <div class="rc-zh">神經</div>
+      <div class="rc-ex">neuropathy</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;OSTE&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge organ">器官字根</div>
+      <div class="rc-root">OSTE</div>
+      <div class="rc-zh">骨骼</div>
+      <div class="rc-ex">osteoporosis</div>
+      <div class="rc-stars">★★★★ ☆</div>
+    </div><div class="rc" onclick="openModal(&#39;ARTHR&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge organ">器官字根</div>
+      <div class="rc-root">ARTHR</div>
+      <div class="rc-zh">關節</div>
+      <div class="rc-ex">rheumatoid arthritis</div>
+      <div class="rc-stars">★★★★ ☆</div>
+    </div><div class="rc" onclick="openModal(&#39;HEPAT&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge organ">器官字根</div>
+      <div class="rc-root">HEPAT</div>
+      <div class="rc-zh">肝臟</div>
+      <div class="rc-ex">hepatocellular carcinoma</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;NEPHR&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge organ">器官字根</div>
+      <div class="rc-root">NEPHR</div>
+      <div class="rc-zh">腎臟</div>
+      <div class="rc-ex">nephropathy</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;PNEUM&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge organ">器官字根</div>
+      <div class="rc-root">PNEUM</div>
+      <div class="rc-zh">肺臟</div>
+      <div class="rc-ex">pneumonia</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;THROMB&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge organ">器官字根</div>
+      <div class="rc-root">THROMB</div>
+      <div class="rc-zh">血栓</div>
+      <div class="rc-ex">thromboembolism</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;IMMUN&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge immune">免疫/腫瘤</div>
+      <div class="rc-root">IMMUN</div>
+      <div class="rc-zh">免疫</div>
+      <div class="rc-ex">autoimmune disease</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;LEUK&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge immune">免疫/腫瘤</div>
+      <div class="rc-root">LEUK</div>
+      <div class="rc-zh">白血球/白色</div>
+      <div class="rc-ex">leukemia</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;ONC&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge immune">免疫/腫瘤</div>
+      <div class="rc-root">ONC</div>
+      <div class="rc-zh">腫瘤</div>
+      <div class="rc-ex">oncogene</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;CARCIN&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge immune">免疫/腫瘤</div>
+      <div class="rc-root">CARCIN</div>
+      <div class="rc-zh">癌</div>
+      <div class="rc-ex">adenocarcinoma</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;METABOL&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge biochem">生化代謝</div>
+      <div class="rc-root">METABOL</div>
+      <div class="rc-zh">代謝</div>
+      <div class="rc-ex">metabolic syndrome</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;GLYC&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge biochem">生化代謝</div>
+      <div class="rc-root">GLYC</div>
+      <div class="rc-zh">糖/葡萄糖</div>
+      <div class="rc-ex">hyperglycemia</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;LIP&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge biochem">生化代謝</div>
+      <div class="rc-root">LIP</div>
+      <div class="rc-zh">脂肪</div>
+      <div class="rc-ex">dyslipidemia</div>
+      <div class="rc-stars">★★★★ ☆</div>
+    </div><div class="rc" onclick="openModal(&#39;SURG&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge clinical">臨床字根</div>
+      <div class="rc-root">SURG</div>
+      <div class="rc-zh">手術</div>
+      <div class="rc-ex">neurosurgery</div>
+      <div class="rc-stars">★★★★ ☆</div>
+    </div><div class="rc" onclick="openModal(&#39;THERAP&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge clinical">臨床字根</div>
+      <div class="rc-root">THERAP</div>
+      <div class="rc-zh">治療</div>
+      <div class="rc-ex">chemotherapy</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;DIAGNOS&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge clinical">臨床字根</div>
+      <div class="rc-root">DIAGNOS</div>
+      <div class="rc-zh">診斷</div>
+      <div class="rc-ex">differential diagnosis</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;PHARMAC&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge clinical">臨床字根</div>
+      <div class="rc-root">PHARMAC</div>
+      <div class="rc-zh">藥物</div>
+      <div class="rc-ex">pharmacokinetics</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;HYPER&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge prefix">字首</div>
+      <div class="rc-root">HYPER-</div>
+      <div class="rc-zh">過多・過高</div>
+      <div class="rc-ex">hypertension</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;HYPO&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge prefix">字首</div>
+      <div class="rc-root">HYPO-</div>
+      <div class="rc-zh">不足・過低</div>
+      <div class="rc-ex">hypoglycemia</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;ANTI&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge prefix">字首</div>
+      <div class="rc-root">ANTI-</div>
+      <div class="rc-zh">對抗</div>
+      <div class="rc-ex">antibiotic</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;AUTO&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge prefix">字首</div>
+      <div class="rc-root">AUTO-</div>
+      <div class="rc-zh">自己・自身</div>
+      <div class="rc-ex">autoimmune</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;META&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge prefix">字首</div>
+      <div class="rc-root">META-</div>
+      <div class="rc-zh">超越・轉變</div>
+      <div class="rc-ex">metastasis</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;DYS&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge prefix">字首</div>
+      <div class="rc-root">DYS-</div>
+      <div class="rc-zh">異常・不良</div>
+      <div class="rc-ex">dyspnea</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;POLY&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge prefix">字首</div>
+      <div class="rc-root">POLY-</div>
+      <div class="rc-zh">多個</div>
+      <div class="rc-ex">polycythemia</div>
+      <div class="rc-stars">★★★★ ☆</div>
+    </div><div class="rc" onclick="openModal(&#39;INTRA&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge prefix">字首</div>
+      <div class="rc-root">INTRA-</div>
+      <div class="rc-zh">之內</div>
+      <div class="rc-ex">intravenous</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;ITIS&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge suffix">字尾</div>
+      <div class="rc-root">-ITIS</div>
+      <div class="rc-zh">發炎</div>
+      <div class="rc-ex">appendicitis</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;OMA&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge suffix">字尾</div>
+      <div class="rc-root">-OMA</div>
+      <div class="rc-zh">腫瘤</div>
+      <div class="rc-ex">carcinoma</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;LOGY&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge suffix">字尾</div>
+      <div class="rc-root">-LOGY</div>
+      <div class="rc-zh">學科</div>
+      <div class="rc-ex">cardiology</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;ECTOMY&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge suffix">字尾</div>
+      <div class="rc-root">-ECTOMY</div>
+      <div class="rc-zh">切除術</div>
+      <div class="rc-ex">appendectomy</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;PATHY&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge suffix">字尾</div>
+      <div class="rc-root">-PATHY</div>
+      <div class="rc-zh">疾病・病變</div>
+      <div class="rc-ex">neuropathy</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;EMIA&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge suffix">字尾</div>
+      <div class="rc-root">-EMIA</div>
+      <div class="rc-zh">血液狀態</div>
+      <div class="rc-ex">anemia</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;OSIS&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge suffix">字尾</div>
+      <div class="rc-root">-OSIS</div>
+      <div class="rc-zh">異常狀態</div>
+      <div class="rc-ex">thrombosis</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;SCOPY&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge suffix">字尾</div>
+      <div class="rc-root">-SCOPY</div>
+      <div class="rc-zh">內視鏡</div>
+      <div class="rc-ex">gastroscopy</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;LYSIS&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge suffix">字尾</div>
+      <div class="rc-root">-LYSIS</div>
+      <div class="rc-zh">溶解・分解</div>
+      <div class="rc-ex">thrombolysis</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;ALGIA&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge suffix">字尾</div>
+      <div class="rc-root">-ALGIA</div>
+      <div class="rc-zh">疼痛</div>
+      <div class="rc-ex">neuralgia</div>
+      <div class="rc-stars">★★★★ ☆</div>
+    </div><div class="rc" onclick="openModal(&#39;MEGALY&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge suffix">字尾</div>
+      <div class="rc-root">-MEGALY</div>
+      <div class="rc-zh">腫大</div>
+      <div class="rc-ex">hepatomegaly</div>
+      <div class="rc-stars">★★★★ ☆</div>
+    </div><div class="rc" onclick="openModal(&#39;PENIA&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge suffix">字尾</div>
+      <div class="rc-root">-PENIA</div>
+      <div class="rc-zh">缺乏・減少</div>
+      <div class="rc-ex">leukopenia</div>
+      <div class="rc-stars">★★★★★</div>
+    </div><div class="rc" onclick="openModal(&#39;GENESIS&#39;)">
+      <div class="rc-dot"></div>
+      <div class="rc-badge suffix">字尾</div>
+      <div class="rc-root">-GENESIS</div>
+      <div class="rc-zh">生成・起源</div>
+      <div class="rc-ex">carcinogenesis</div>
+      <div class="rc-stars">★★★★★</div>
+    </div></div>
+</div>
+
+<!-- FLASH -->
+<div class="pg" id="pg-flash">
+  <div class="fc-mode">
+    <div class="fc-meta">
+      <div class="fc-mi"><div class="fc-ml">已看</div><div class="fc-mv" id="fcSeen">0</div></div>
+      <div class="fc-mi"><div class="fc-ml">✅</div><div class="fc-mv" id="fcOK">0</div></div>
+      <div class="fc-mi"><div class="fc-ml">❌</div><div class="fc-mv" id="fcNG">0</div></div>
+      <div class="mla">
+        <button class="btn btn-close btn-sm" onclick="startFC()">🔀 洗牌</button>
+      </div>
+    </div>
+    <div class="fcp"><div class="fcp-fill" id="fcBar" style="width: 0%;"></div></div>
+    <div class="fc-ctr" id="fcCtr">第 1 / 42 張</div>
+    <div class="fc-wrap">
+      <div class="fc-inner" id="fcCard" onclick="flipFC()">
+        <div class="face front">
+          <div class="fc-badge-sm" id="fcBadge" style="background: var(--suffix)22; color: var(--suffix);">-OSIS=異常狀態</div>
+          <div class="fc-big" id="fcWord">-OSIS</div>
+          <div class="fc-ipa" id="fcIpa">/əʊsɪs/</div>
+          <button class="fc-speak-btn" onclick="event.stopPropagation();speak(document.getElementById(&#39;fcWord&#39;).textContent)">🔊</button>
+          <div class="fc-hint">點擊翻面 → 看中文＋記憶法</div>
+        </div>
+        <div class="face back">
+          <div class="fc-badge-sm" id="fcBadge2" style="background: var(--suffix)22; color: var(--suffix);">-OSIS=異常狀態</div>
+          <div style="font-size:26px;font-weight:800;margin-bottom:3px;" id="fcWord2">-OSIS</div>
+          <div class="fc-zh" id="fcZh">異常狀態</div>
+          <div class="fc-mem" id="fcMem">某種不正常狀態→osis</div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-tap">翻面後選 ✅ 記得 / ❌ 再看</div>
+    <div class="fc-btns" id="fcBtns" style="display: none;">
+      <button class="btn btn-bad" onclick="markFC(false)">❌ 再看</button>
+      <button class="btn btn-skip" onclick="skipFC()">⏭</button>
+      <button class="btn btn-okk" onclick="markFC(true)">✅ 記得</button>
+    </div>
+    <div id="fcResult" style="display:none;margin-top:24px;">
+      <div class="result-box">
+        <div class="result-stars" id="fcStars"></div>
+        <div class="result-score" id="fcScore"></div>
+        <div class="result-msg" id="fcMsg"></div>
+        <button class="btn btn-gold" onclick="startFC()" style="margin-top:14px;">再來一輪</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="pg" id="pg-quiz">
+  <div class="qwrap">
+    <div class="frow" style="justify-content:center;margin-bottom:14px">
+      <span class="chip all on" onclick="setQMode(this,&#39;all&#39;)">全部</span>
+      <span class="chip organ" onclick="setQMode(this,&#39;organ&#39;)">器官</span>
+      <span class="chip prefix" onclick="setQMode(this,&#39;prefix&#39;)">字首</span>
+      <span class="chip suffix" onclick="setQMode(this,&#39;suffix&#39;)">字尾</span>
+    </div>
+    <div class="qbar"><div class="qbar-fill" id="qBar" style="width: 0%;"></div></div>
+    <div class="qstats">
+      <div style="text-align:center"><span class="qstat-v" id="qC">0</span>答對</div>
+      <div style="text-align:center"><span class="qstat-v" id="qW">0</span>答錯</div>
+      <div style="text-align:center"><span class="qstat-v" id="qT">0</span>已答</div>
+    </div>
+    <div class="qcard" id="quizCard">
+      <div class="qcard-word" id="qQ">CARDI</div>
+      <div class="qcard-sub" id="qSub">這個字根是什麼意思？</div>
+      <button class="qcard-speak" id="qSpeak" onclick="speak(document.getElementById(&#39;qQ&#39;).textContent)">🔊</button>
+      <div class="qopts" id="qOpts"><button class="qopt" onclick="ansQ(this,&#39;免疫&#39;,&#39;心臟&#39;,&#39;CARDI&#39;)">免疫</button><button class="qopt" onclick="ansQ(this,&#39;心臟&#39;,&#39;心臟&#39;,&#39;CARDI&#39;)">心臟</button><button class="qopt" onclick="ansQ(this,&#39;血液&#39;,&#39;心臟&#39;,&#39;CARDI&#39;)">血液</button><button class="qopt" onclick="ansQ(this,&#39;關節&#39;,&#39;心臟&#39;,&#39;CARDI&#39;)">關節</button></div>
+      <button class="q-next" id="qNext" onclick="nextQ()" style="display: none;">下一題 →</button>
+    </div>
+    <div style="text-align:center">
+      <button class="btn btn-close" onclick="startQuiz()">重新開始</button>
+    </div>
+    <div id="quizResult" style="display:none;margin-top:20px;">
+      <div class="result-box">
+        <div class="result-stars" id="qStars"></div>
+        <div class="result-score" id="qScore"></div>
+        <div class="result-msg" id="qMsg"></div>
+        <button class="btn btn-gold" onclick="startQuiz()" style="margin-top:12px;">再測一次</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="pg" id="pg-progress">
+  <div class="stitle">學習統計</div>
+  <div class="stats-grid">
+    <div class="scard"><div class="scard-v" id="stTotal">42</div><div class="scard-l">字根總數</div></div>
+    <div class="scard"><div class="scard-v" id="stKnown" style="color:var(--ok)">0</div><div class="scard-l">已掌握</div></div>
+    <div class="scard"><div class="scard-v" id="stLearn" style="color:var(--gold)">0</div><div class="scard-l">學習中</div></div>
+    <div class="scard"><div class="scard-v" id="stPct">0%</div><div class="scard-l">掌握率</div></div>
+  </div>
+  <div class="stitle">各分類進度</div>
+  <div class="prog-row"><span class="prog-lbl">器官字根</span><div class="prog-track"><div class="prog-bar" id="pb-organ" style="background: var(--organ); width: 0%;"></div></div><span id="pt-organ">0%</span></div>
+  <div class="prog-row"><span class="prog-lbl">免疫/腫瘤</span><div class="prog-track"><div class="prog-bar" id="pb-immune" style="background: var(--immune); width: 0%;"></div></div><span id="pt-immune">0%</span></div>
+  <div class="prog-row"><span class="prog-lbl">生化代謝</span><div class="prog-track"><div class="prog-bar" id="pb-biochem" style="background: var(--biochem); width: 0%;"></div></div><span id="pt-biochem">0%</span></div>
+  <div class="prog-row"><span class="prog-lbl">臨床字根</span><div class="prog-track"><div class="prog-bar" id="pb-clinical" style="background: var(--clinical); width: 0%;"></div></div><span id="pt-clinical">0%</span></div>
+  <div class="prog-row"><span class="prog-lbl">字首</span><div class="prog-track"><div class="prog-bar" id="pb-prefix" style="background: var(--prefix); width: 0%;"></div></div><span id="pt-prefix">0%</span></div>
+  <div class="prog-row"><span class="prog-lbl">字尾</span><div class="prog-track"><div class="prog-bar" id="pb-suffix" style="background: var(--suffix); width: 0%;"></div></div><span id="pt-suffix">0%</span></div>
+</div>
+
+<!-- MODAL -->
+<div class="moverlay" id="modal" onclick="closeMOv(event)">
+<div class="mbox" id="mBox">
+  <div class="mhead">
+    <div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="m-root" id="mRoot"></div>
+        <button class="m-speak" id="mSpeak" onclick="speak(document.getElementById(&#39;mRoot&#39;).textContent)">🔊</button>
+      </div>
+      <div class="m-zh" id="mZh"></div>
+      <div class="m-ipa" id="mIpa"></div>
+    </div>
+    <button class="btn-x" onclick="closeM()">✕</button>
+  </div>
+  <div class="mem-box" id="mMem"></div>
+  <table class="dtable">
+    <thead><tr><th>單字</th><th></th><th>中文</th><th>記憶法</th></tr></thead>
+    <tbody id="mDerivs"></tbody>
+  </table>
+  <div class="m-btns">
+    <button class="btn btn-ok" onclick="markStatus(&#39;known&#39;)">✅ 已掌握</button>
+    <button class="btn btn-learn" onclick="markStatus(&#39;learning&#39;)">⏳ 學習中</button>
+    <button class="btn btn-close" onclick="closeM()">關閉</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ── DATA ──
+const DATA=[
+  {id:'CARDI',cat:'organ',root:'CARDI',ipa:'/ˈkɑːrdi/',zh:'心臟',stars:5,memory:'Card→撲克牌放胸口→感覺到心跳→CARDI=心臟',derivs:[['cardiology','心臟科','/ˌkɑːrdiˈɒlədʒi/','cardio心+logy學科→研究心臟的醫學專科'],['cardiomegaly','心臟肥大','/ˌkɑːrdiəˈmɛɡəli/','cardio心+megaly腫大→心臟異常增大'],['cardiomyopathy','心肌病','/ˌkɑːrdiəʊmaɪˈɒpəθi/','cardio心+myo肌+pathy病→心肌疾病'],['pericarditis','心包膜炎','/ˌpɛrɪkɑːˈdaɪtɪs/','peri周圍+cardi心+itis炎→心臟外膜發炎'],['tachycardia','心搏過速','/ˌtækɪˈkɑːdiə/','tachy快+cardia→心跳太快'],['bradycardia','心搏過緩','/ˌbreɪdɪˈkɑːdiə/','brady慢+cardia→心跳太慢']],example:'myocardial infarction'},
+  {id:'ANGI',cat:'organ',root:'ANGI',ipa:'/ˈændʒi/',zh:'血管',stars:5,memory:'Angel天使→翅膀分叉→像血管分支→ANGI=血管',derivs:[['angiography','血管攝影','/ˌændʒiˈɒɡrəfi/','angio血管+graphy記錄'],['angioplasty','血管成形術','/ˈændʒiəʊˌplæsti/','angio血管+plasty整形'],['angioma','血管瘤','/ˌændʒiˈəʊmə/','angio血管+oma腫瘤'],['angiogenesis','血管新生','/ˌændʒiəʊˈdʒɛnɪsɪs/','angio血管+genesis生成'],['hemangioma','血管瘤','/hɪˌmændʒiˈəʊmə/','hem血+angio管+oma瘤']],example:'angiography'},
+  {id:'HEMAT',cat:'organ',root:'HEMAT',ipa:'/ˈhiːmæt/',zh:'血液',stars:5,memory:'Hemoglobin血紅素→HEMAT=血液',derivs:[['hematology','血液學','/ˌhiːməˈtɒlədʒi/','hemat血+ology學'],['hematoma','血腫','/ˌhiːməˈtəʊmə/','hemat血+oma腫塊'],['hematuria','血尿','/ˌhiːməˈtjʊəriə/','hemat血+uria尿'],['hematopoiesis','造血作用','/ˌhiːmətəʊpɔɪˈiːsɪs/','hemato血+poiesis製造'],['hemostasis','止血','/ˌhiːməˈsteɪsɪs/','hemo血+stasis停止']],example:'hematopoiesis'},
+  {id:'NEUR',cat:'organ',root:'NEUR',ipa:'/njʊər/',zh:'神經',stars:5,memory:'Neuron神經元→NEUR=神經',derivs:[['neurology','神經科','/njʊˈrɒlədʒi/','neur神經+ology學'],['neuropathy','神經病變','/njʊˈrɒpəθi/','neuro神經+pathy病'],['neurotransmitter','神經傳遞物質','','neuro神經+transmitter傳遞'],['neurosurgery','神經外科','/ˈnjʊərəˌsɜːdʒərɪ/','neuro神經+surgery手術'],['neuropeptide','神經肽','','neuro神經+peptide胜肽']],example:'neuropathy'},
+  {id:'OSTE',cat:'organ',root:'OSTE',ipa:'/ˈɒsti/',zh:'骨骼',stars:4,memory:'Stone石頭→骨骼硬如石→OSTE=骨骼',derivs:[['osteoporosis','骨質疏鬆','/ˌɒstɪəʊpəˈrəʊsɪs/','osteo骨+porosis孔'],['osteomyelitis','骨髓炎','','osteo骨+myel髓+itis炎'],['osteoarthritis','骨關節炎','','osteo骨+arthr關節+itis炎'],['osteosarcoma','骨肉瘤','','osteo骨+sarcoma肉瘤'],['periosteum','骨膜','/ˌpɛrɪˈɒstɪəm/','peri周圍+oste骨']],example:'osteoporosis'},
+  {id:'ARTHR',cat:'organ',root:'ARTHR',ipa:'/ˈɑːθr/',zh:'關節',stars:4,memory:'Arthritis→ARTHR=關節',derivs:[['arthritis','關節炎','/ɑːˈθraɪtɪs/','arthr關節+itis炎'],['arthroscopy','關節鏡','/ɑːˈθrɒskəpi/','arthr關節+scopy鏡'],['arthropathy','關節病','/ɑːˈθrɒpəθi/','arthr關節+pathy病'],['arthroplasty','關節整形術','','arthr關節+plasty整形'],['arthrocentesis','關節穿刺','','arthr關節+centesis穿刺']],example:'rheumatoid arthritis'},
+  {id:'HEPAT',cat:'organ',root:'HEPAT',ipa:'/ˈhɛpæt/',zh:'肝臟',stars:5,memory:'Hepatitis→HEPAT=肝臟',derivs:[['hepatitis','肝炎','/ˌhɛpəˈtaɪtɪs/','hepat肝+itis炎'],['hepatomegaly','肝腫大','/ˌhɛpətəˈmɛɡəli/','hepato肝+megaly腫大'],['hepatocellular carcinoma','肝細胞癌','','原發性肝癌'],['hepatotoxicity','肝毒性','','hepato肝+toxicity毒性'],['hepatoportal','肝門','','hepato肝+portal門']],example:'hepatocellular carcinoma'},
+  {id:'NEPHR',cat:'organ',root:'NEPHR',ipa:'/ˈnɛfr/',zh:'腎臟',stars:5,memory:'Nephrologist→NEPHR=腎臟',derivs:[['nephropathy','腎病變','/nɪˈfrɒpəθi/','nephr腎+pathy病'],['nephritis','腎炎','/nɪˈfraɪtɪs/','nephr腎+itis炎'],['nephrectomy','腎切除術','/nɪˈfrɛktəmi/','nephr腎+ectomy切除'],['glomerulonephritis','腎小球腎炎','','glomeru腎小球+nephr腎+itis炎'],['nephrolithiasis','腎結石','','nephro腎+lith石+iasis']],example:'nephropathy'},
+  {id:'PNEUM',cat:'organ',root:'PNEUM',ipa:'/njuːm/',zh:'肺臟',stars:5,memory:'Pneumonia→PNEUM=肺',derivs:[['pneumonia','肺炎','/njuːˈməʊnɪə/','pneum肺+ia狀態'],['pneumothorax','氣胸','','pneumo氣+thorax胸腔'],['pneumonectomy','肺切除術','','pneum肺+ectomy切除'],['pneumococcus','肺炎球菌','','pneumo肺+coccus球菌'],['pulmonary','肺的','/ˈpʌlmənərɪ/','pulmon肺+ary']],example:'pneumonia'},
+  {id:'THROMB',cat:'organ',root:'THROMB',ipa:'/θrɒmb/',zh:'血栓',stars:5,memory:'Thrombus血栓→THROMB',derivs:[['thrombosis','血栓症','/θrɒmˈbəʊsɪs/','thromb血栓+osis'],['thromboembolism','血栓栓塞','','thrombo血栓+embolism'],['thrombolysis','溶血栓','','thrombo血栓+lysis溶解'],['thrombocytopenia','血小板減少','','thrombo+cyto+penia'],['thrombophilia','血栓體質','','thrombo+philia']],example:'thromboembolism'},
+  {id:'IMMUN',cat:'immune',root:'IMMUN',ipa:'/ɪˈmjuːn/',zh:'免疫',stars:5,memory:'Immune不受感染→IMMUN=免疫',derivs:[['immunology','免疫學','/ˌɪmjuːˈnɒlədʒɪ/','immun免疫+ology學'],['immunotherapy','免疫療法','','immuno免疫+therapy治療'],['immunodeficiency','免疫缺乏','','immuno免疫+deficiency'],['autoimmune','自體免疫的','','auto自己+immune'],['immunosuppression','免疫抑制','','immuno免疫+suppression']],example:'autoimmune disease'},
+  {id:'LEUK',cat:'immune',root:'LEUK',ipa:'/luːk/',zh:'白血球/白色',stars:5,memory:'Luke穿白衣→LEUK=白色',derivs:[['leukocyte','白血球','/ˈluːkəsaɪt/','leuko白+cyte細胞'],['leukemia','白血病','/luːˈkiːmɪə/','leuk白+emia血'],['leukopenia','白血球減少','','leuko白+penia缺乏'],['leukocytosis','白血球增多','','leuko白+cytosis增多'],['leukoplakia','白斑症','','leuko白+plakia斑塊']],example:'leukemia'},
+  {id:'ONC',cat:'immune',root:'ONC',ipa:'/ɒŋk/',zh:'腫瘤',stars:5,memory:'ONC→腫瘤',derivs:[['oncology','腫瘤學','/ɒŋˈkɒlədʒi/','onc腫瘤+ology學'],['oncogene','致癌基因','/ˈɒŋkəʊdʒiːn/','onco腫瘤+gene基因'],['oncologist','腫瘤科醫師','','onco腫瘤+logist專家'],['oncoprotein','致癌蛋白','','onco腫瘤+protein蛋白'],['neurooncology','神經腫瘤學','','neuro神經+oncology']],example:'oncogene'},
+  {id:'CARCIN',cat:'immune',root:'CARCIN',ipa:'/ˈkɑːsɪn/',zh:'癌',stars:5,memory:'Cancer螃蟹→癌細胞像蟹爪入侵',derivs:[['carcinoma','癌瘤','/ˌkɑːsɪˈnəʊmə/','carcin癌+oma'],['carcinogenesis','致癌過程','','carcin癌+genesis生成'],['carcinogenic','致癌的','','carcin癌+genic產生'],['adenocarcinoma','腺癌','','adeno腺體+carcin癌+oma'],['squamous cell carcinoma','鱗狀細胞癌','','鱗狀上皮惡性腫瘤']],example:'adenocarcinoma'},
+  {id:'METABOL',cat:'biochem',root:'METABOL',ipa:'/məˈtæbəl/',zh:'代謝',stars:5,memory:'Meta轉變+bol投擲→物質轉化→METABOL=代謝',derivs:[['metabolism','代謝','/məˈtæbəlɪzm/','metabol代謝+ism'],['metabolic syndrome','代謝症候群','','代謝+syndrome'],['hypermetabolism','代謝亢進','','hyper過高+metabolism'],['basal metabolic rate','基礎代謝率','','靜息狀態最低能量消耗'],['metabolomics','代謝組學','','metabol代謝+omics組學']],example:'metabolic syndrome'},
+  {id:'GLYC',cat:'biochem',root:'GLYC',ipa:'/ɡlaɪk/',zh:'糖/葡萄糖',stars:5,memory:'Glucose葡萄糖→GLYC=糖',derivs:[['hyperglycemia','高血糖','/ˌhaɪpəɡlaɪˈsiːmɪə/','hyper過高+glycemia血糖'],['hypoglycemia','低血糖','/ˌhaɪpəʊɡlaɪˈsiːmɪə/','hypo過低+glycemia'],['glycogen','肝糖','/ˈɡlaɪkəʤɛn/','glyco糖+gen產生'],['glycolysis','糖解作用','/ɡlaɪˈkɒlɪsɪs/','glyco糖+lysis分解'],['glycoprotein','醣蛋白','','glyco糖+protein蛋白']],example:'hyperglycemia'},
+  {id:'LIP',cat:'biochem',root:'LIP',ipa:'/lɪp/',zh:'脂肪',stars:4,memory:'Lip嘴唇油亮→LIP=脂肪',derivs:[['lipid','脂質','/ˈlɪpɪd/','lip脂+id'],['lipoprotein','脂蛋白','','lipo脂肪+protein蛋白'],['lipoma','脂肪瘤','/lɪˈpəʊmə/','lip脂肪+oma腫瘤'],['lipolysis','脂肪分解','','lipo脂肪+lysis分解'],['dyslipidemia','血脂異常','','dys異常+lip脂+emia血']],example:'dyslipidemia'},
+  {id:'SURG',cat:'clinical',root:'SURG',ipa:'/sɜːdʒ/',zh:'手術',stars:4,memory:'Surge湧現→外科醫師衝進手術室',derivs:[['surgery','外科/手術','/ˈsɜːdʒərɪ/','surg手術+ery'],['surgeon','外科醫師','/ˈsɜːdʒən/','surg手術+eon人'],['neurosurgery','神經外科','','neuro神經+surgery'],['microsurgery','顯微手術','','micro微小+surgery'],['laparoscopic surgery','腹腔鏡手術','','laparo腹+scopic鏡']],example:'neurosurgery'},
+  {id:'THERAP',cat:'clinical',root:'THERAP',ipa:'/ˈθɛrəp/',zh:'治療',stars:5,memory:'The+rap→therap=治療',derivs:[['chemotherapy','化學治療','','chemo化學+therapy'],['immunotherapy','免疫治療','','immuno免疫+therapy'],['radiotherapy','放射治療','','radio放射+therapy'],['physiotherapy','物理治療','','physio物理+therapy'],['targeted therapy','標靶治療','','targeted標靶+therapy']],example:'chemotherapy'},
+  {id:'DIAGNOS',cat:'clinical',root:'DIAGNOS',ipa:'/ˌdaɪəɡˈnəʊs/',zh:'診斷',stars:5,memory:'Dia通過+gnos知道→通過檢查知道病因',derivs:[['diagnosis','診斷','/ˌdaɪəɡˈnəʊsɪs/','diagnos診斷+is'],['differential diagnosis','鑑別診斷','','區分相似疾病'],['misdiagnosis','誤診','','mis錯誤+diagnosis'],['diagnostic','診斷性的','','diagnos診斷+tic'],['pathological diagnosis','病理診斷','','切片最終確認']],example:'differential diagnosis'},
+  {id:'PHARMAC',cat:'clinical',root:'PHARMAC',ipa:'/ˈfɑːməsi/',zh:'藥物',stars:5,memory:'Pharmacy藥房→PHARMAC=藥物',derivs:[['pharmacology','藥理學','','pharmac藥物+ology學'],['pharmacokinetics','藥物動力學','','pharmaco藥+kinetics動力'],['pharmacodynamics','藥效動力學','','pharmaco藥+dynamics'],['pharmacist','藥師','','pharmac藥物+ist人'],['adverse drug reaction','藥物不良反應','','ADR藥物副作用']],example:'pharmacokinetics'},
+  {id:'HYPER',cat:'prefix',root:'HYPER-',ipa:'/ˈhaɪpə/',zh:'過多・過高',stars:5,memory:'Hyper很嗨→興奮過頭→HYPER=過多過高',derivs:[['hypertension','高血壓','/ˌhaɪpəˈtɛnʃən/','hyper過高+tension'],['hyperglycemia','高血糖','','hyper過高+glycemia'],['hyperthyroidism','甲狀腺亢進','','hyper過高+thyroid'],['hypercalcemia','高血鈣','','hyper過高+calc鈣+emia'],['hyperventilation','過度換氣','','hyper過高+ventilation']],example:'hypertension'},
+  {id:'HYPO',cat:'prefix',root:'HYPO-',ipa:'/ˈhaɪpəʊ/',zh:'不足・過低',stars:5,memory:'Hippo河馬沉下去→hypo=不足過低',derivs:[['hypotension','低血壓','','hypo過低+tension'],['hypoglycemia','低血糖','','hypo過低+glycemia'],['hypothyroidism','甲狀腺低下','','hypo不足+thyroid'],['hypokalemia','低血鉀','','hypo過低+kal鉀+emia'],['hypoxia','缺氧','/haɪˈpɒksɪə/','hypo不足+ox氧']],example:'hypoglycemia'},
+  {id:'ANTI',cat:'prefix',root:'ANTI-',ipa:'/ˈænti/',zh:'對抗',stars:5,memory:'反對→抗→ANTI',derivs:[['antibiotic','抗生素','','anti對抗+biotic生命'],['antigen','抗原','','anti對抗+gen產生'],['antibody','抗體','','anti對抗+body'],['anticoagulant','抗凝血劑','','anti對抗+coagulant'],['antihypertensive','降血壓藥','','anti對抗+hypertensive']],example:'antibiotic'},
+  {id:'AUTO',cat:'prefix',root:'AUTO-',ipa:'/ˈɔːtəʊ/',zh:'自己・自身',stars:5,memory:'自動→自身→AUTO',derivs:[['autoimmune','自體免疫','','auto自己+immune免疫'],['autopsy','驗屍','','auto自己+opsy觀察'],['autograft','自體移植','','auto自己+graft移植'],['autologous','自體的','','auto自己+logous'],['autonomic','自律神經的','','auto自動+nomic規律']],example:'autoimmune'},
+  {id:'META',cat:'prefix',root:'META-',ipa:'/ˈmɛtə/',zh:'超越・轉變',stars:5,memory:'Metamorphosis變化→meta=超越轉變',derivs:[['metastasis','轉移','/mɪˈtæstəsɪs/','meta超越+stasis位置'],['metabolism','代謝','','meta轉變+bol+ism'],['metacarpals','掌骨','','meta超越+carpals腕骨'],['metatarsal','蹠骨','','meta超越+tarsal跗骨'],['metaphysis','骨骺板','','meta+physis生長']],example:'metastasis'},
+  {id:'DYS',cat:'prefix',root:'DYS-',ipa:'/dɪs/',zh:'異常・不良',stars:5,memory:'Dysfunction異常→dys=不良',derivs:[['dyspnea','呼吸困難','/dɪspˈniːə/','dys異常+pnea呼吸'],['dysphagia','吞嚥困難','','dys異常+phagia吞嚥'],['dysrhythmia','心律不整','','dys異常+rhythmia節律'],['dyslipidemia','血脂異常','','dys異常+lip脂+emia'],['dysfunction','功能障礙','','dys異常+function']],example:'dyspnea'},
+  {id:'POLY',cat:'prefix',root:'POLY-',ipa:'/ˈpɒlɪ/',zh:'多個',stars:4,memory:'Polygon多邊形→POLY=多個',derivs:[['polycythemia','多血症','','poly多+cythem細胞血'],['polypharmacy','多重用藥','','poly多+pharmacy藥'],['polyuria','多尿','','poly多+uria尿'],['polyneuropathy','多發性神經病變','','poly多+neuro+pathy'],['polydipsia','多喝','','poly多+dipsia渴']],example:'polycythemia'},
+  {id:'INTRA',cat:'prefix',root:'INTRA-',ipa:'/ˈɪntrə/',zh:'之內',stars:5,memory:'Inside→裡面→INTRA=內部',derivs:[['intravenous','靜脈內的','','intra內+venous靜脈'],['intramuscular','肌肉內的','','intra內+muscular肌肉'],['intracranial','顱內的','','intra內+cranial顱骨'],['intracellular','細胞內的','','intra內+cellular細胞'],['intraperitoneal','腹腔內的','','intra內+peritoneal腹膜']],example:'intravenous'},
+  {id:'ITIS',cat:'suffix',root:'-ITIS',ipa:'/aɪtɪs/',zh:'發炎',stars:5,memory:'火一直燒→itis=發炎→紅腫熱痛',derivs:[['appendicitis','闌尾炎','/əˌpɛndɪˈsaɪtɪs/','appendic闌尾+itis'],['meningitis','腦膜炎','/ˌmɛnɪnˈdʒaɪtɪs/','mening腦膜+itis'],['pyelonephritis','腎盂腎炎','','pyelo腎盂+nephr腎+itis'],['cholecystitis','膽囊炎','','cholecyst膽囊+itis'],['pancreatitis','胰臟炎','','pancreat胰臟+itis']],example:'appendicitis'},
+  {id:'OMA',cat:'suffix',root:'-OMA',ipa:'/əʊmə/',zh:'腫瘤',stars:5,memory:'Oh My God→長東西了→oma=腫瘤',derivs:[['carcinoma','癌瘤','/ˌkɑːsɪˈnəʊmə/','carcin癌+oma'],['melanoma','黑色素瘤','','melan黑+oma'],['lymphoma','淋巴瘤','/lɪmˈfəʊmə/','lymph淋巴+oma'],['sarcoma','肉瘤','/sɑːˈkəʊmə/','sarc肉+oma'],['glioma','神經膠質瘤','/ɡlaɪˈəʊmə/','glio膠+oma']],example:'carcinoma'},
+  {id:'LOGY',cat:'suffix',root:'-LOGY',ipa:'/lɒdʒɪ/',zh:'學科',stars:5,memory:'Knowledge知識→logy=學科',derivs:[['cardiology','心臟科','','cardio心+logy'],['oncology','腫瘤科','','onco腫瘤+logy'],['hematology','血液科','','hemat血液+logy'],['neurology','神經科','','neuro神經+logy'],['immunology','免疫學','','immun免疫+ology']],example:'cardiology'},
+  {id:'ECTOMY',cat:'suffix',root:'-ECTOMY',ipa:'/ɛktəmɪ/',zh:'切除術',stars:5,memory:'Exit拿出去→ectomy=切除',derivs:[['appendectomy','闌尾切除術','','appendic闌尾+ectomy'],['gastrectomy','胃切除術','','gastr胃+ectomy'],['nephrectomy','腎切除術','','nephr腎+ectomy'],['mastectomy','乳房切除術','','mast乳房+ectomy'],['thyroidectomy','甲狀腺切除術','','thyroid甲狀腺+ectomy']],example:'appendectomy'},
+  {id:'PATHY',cat:'suffix',root:'-PATHY',ipa:'/pæθɪ/',zh:'疾病・病變',stars:5,memory:'Path走錯路→pathy=疾病',derivs:[['neuropathy','神經病變','','neuro神經+pathy'],['cardiomyopathy','心肌病','','cardio心+myo肌+pathy'],['nephropathy','腎病變','','nephr腎+pathy'],['retinopathy','視網膜病變','','retino視網膜+pathy'],['arthropathy','關節病','','arthr關節+pathy']],example:'neuropathy'},
+  {id:'EMIA',cat:'suffix',root:'-EMIA',ipa:'/iːmɪə/',zh:'血液狀態',stars:5,memory:'血液裡的狀態→emia',derivs:[['anemia','貧血','/əˈniːmɪə/','an無+emia血'],['leukemia','白血病','/luːˈkiːmɪə/','leuk白+emia'],['septicemia','敗血症','','septic腐敗+emia'],['hyperglycemia','高血糖','','hyper過高+glyc糖+emia'],['uremia','尿毒症','','ur尿素+emia血']],example:'anemia'},
+  {id:'OSIS',cat:'suffix',root:'-OSIS',ipa:'/əʊsɪs/',zh:'異常狀態',stars:5,memory:'某種不正常狀態→osis',derivs:[['thrombosis','血栓症','','thromb血栓+osis'],['fibrosis','纖維化','','fibro纖維+osis'],['atherosclerosis','動脈粥狀硬化','','athero粥+sclerosis'],['cirrhosis','肝硬化','','cirrh橙黃+osis'],['nephrosis','腎病','','nephr腎+osis']],example:'thrombosis'},
+  {id:'SCOPY',cat:'suffix',root:'-SCOPY',ipa:'/skəpɪ/',zh:'內視鏡',stars:5,memory:'Scope看→scopy=用儀器觀察',derivs:[['gastroscopy','胃鏡','','gastro胃+scopy'],['colonoscopy','結腸鏡','','colono結腸+scopy'],['bronchoscopy','支氣管鏡','','broncho支氣管+scopy'],['arthroscopy','關節鏡','','arthr關節+scopy'],['laparoscopy','腹腔鏡','','laparo腹+scopy']],example:'gastroscopy'},
+  {id:'LYSIS',cat:'suffix',root:'-LYSIS',ipa:'/lɪsɪs/',zh:'溶解・分解',stars:5,memory:'Lyse溶解→lysis=分解',derivs:[['thrombolysis','溶血栓','','thrombo血栓+lysis'],['hemolysis','溶血','','hemo血+lysis'],['glycolysis','糖解作用','','glyco糖+lysis'],['lipolysis','脂肪分解','','lipo脂肪+lysis'],['fibrinolysis','纖維蛋白溶解','','fibrin纖維蛋白+lysis']],example:'thrombolysis'},
+  {id:'ALGIA',cat:'suffix',root:'-ALGIA',ipa:'/ˈældʒɪə/',zh:'疼痛',stars:4,memory:'啊好痛→algia=疼痛',derivs:[['neuralgia','神經痛','/njʊˈrældʒɪə/','neur神經+algia'],['myalgia','肌肉痛','/maɪˈældʒɪə/','my肌肉+algia'],['arthralgia','關節痛','','arthr關節+algia'],['cephalgia','頭痛','','cephal頭+algia'],['fibromyalgia','纖維肌痛症','','fibro纖維+my肌+algia']],example:'neuralgia'},
+  {id:'MEGALY',cat:'suffix',root:'-MEGALY',ipa:'/mɛɡəlɪ/',zh:'腫大',stars:4,memory:'Mega大→megaly=腫大',derivs:[['hepatomegaly','肝腫大','','hepato肝+megaly'],['splenomegaly','脾腫大','','spleno脾+megaly'],['cardiomegaly','心臟肥大','','cardio心+megaly'],['acromegaly','肢端肥大症','','acro末端+megaly'],['lymphadenomegaly','淋巴腺腫大','','lymphadeno淋巴腺+megaly']],example:'hepatomegaly'},
+  {id:'PENIA',cat:'suffix',root:'-PENIA',ipa:'/piːnɪə/',zh:'缺乏・減少',stars:5,memory:'Poor太少→penia=缺乏',derivs:[['leukopenia','白血球減少','','leuko白+penia'],['thrombocytopenia','血小板減少','','thrombo+cyto+penia'],['neutropenia','嗜中性球減少','','neutro嗜中性+penia'],['pancytopenia','全血球減少','','pan全部+cyto+penia'],['lymphopenia','淋巴球減少','','lympho淋巴+penia']],example:'leukopenia'},
+  {id:'GENESIS',cat:'suffix',root:'-GENESIS',ipa:'/dʒɛnɪsɪs/',zh:'生成・起源',stars:5,memory:'Genesis起源→genesis=生成',derivs:[['carcinogenesis','致癌過程','','carcin癌+genesis'],['hematopoiesis','造血作用','','hemato血+genesis'],['angiogenesis','血管新生','','angio血管+genesis'],['neurogenesis','神經新生','','neuro神經+genesis'],['pathogenesis','病理發生','','patho病+genesis']],example:'carcinogenesis'},
+];
+
+// ── TTS ──
+function speak(word){
+  if(!word||word==='—'||word==='-')return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(word.replace(/\/[^/]+\//g,'').trim());
+  u.lang='en-US';u.rate=0.88;
+  window.speechSynthesis.speak(u);
+}
+
+// ── STATE ──
+let ST={status:{},studied:0,filter:'all',qMode:'all'};
+let curModal=null,fcWords=[],fcIdx=0,fcOK=0,fcNG=0,fcFlipped=false;
+let qzData=[],qzIdx=0,qzC=0,qzW=0,qzAnsed=false,comboN=0,comboTimer=null;
+function ls(){try{const d=JSON.parse(localStorage.getItem('med2')||'{}')||{};ST.status=d.s||{};ST.studied=d.t||0;}catch{}}
+function sv(){localStorage.setItem('med2',JSON.stringify({s:ST.status,t:ST.studied}));}
+
+window.onload=()=>{ls();renderGrid();startFC();startQuiz();updateProg();};
+
+// ── NAV ──
+function gp(id,btn){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');btn.classList.add('on');
+  if(id==='progress')updateProg();
+}
+
+// ── FILTER ──
+function setFilter(el,f){
+  ST.filter=f;
+  document.querySelectorAll('.frow .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');renderGrid();
+}
+function catColor(cat){return{organ:'var(--organ)',immune:'var(--immune)',biochem:'var(--biochem)',clinical:'var(--clinical)',prefix:'var(--prefix)',suffix:'var(--suffix)'}[cat]||'var(--gold)';}
+const CAT_LABEL={organ:'器官字根',immune:'免疫/腫瘤',biochem:'生化代謝',clinical:'臨床字根',prefix:'字首',suffix:'字尾'};
+
+function renderGrid(){
+  const filtered=ST.filter==='all'?DATA:DATA.filter(d=>d.cat===ST.filter);
+  document.getElementById('cardsGrid').innerHTML=filtered.map(d=>{
+    const st=ST.status[d.id]||'';
+    return `<div class="rc${st?' '+st:''}" onclick="openModal('${d.id}')">
+      <div class="rc-dot${st?' '+st:''}"></div>
+      <div class="rc-badge ${d.cat}">${CAT_LABEL[d.cat]}</div>
+      <div class="rc-root">${d.root}</div>
+      <div class="rc-zh">${d.zh}</div>
+      <div class="rc-ex">${d.example}</div>
+      <div class="rc-stars">${'★'.repeat(d.stars)}${' ☆'.repeat(5-d.stars)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── MODAL ──
+function openModal(id){
+  const d=DATA.find(x=>x.id===id); if(!d)return;
+  curModal=id;
+  document.getElementById('mRoot').textContent=d.root;
+  document.getElementById('mZh').textContent=d.zh;
+  document.getElementById('mIpa').textContent=d.ipa||'';;
+  document.getElementById('mMem').textContent=d.memory||'';;
+  document.getElementById('mDerivs').innerHTML=d.derivs.map(([w,zh,ipa,mem])=>`
+    <tr>
+      <td>
+        <span class="dt-word">${w}</span>
+        <span class="dt-ipa">${ipa||''}</span>
+      </td>
+      <td><button class="dt-speak" onclick="speak('${w.replace(/'/g,"\\'")}')">🔊</button></td>
+      <td class="dt-zh">${zh}</td>
+      <td class="dt-mem">${mem}</td>
+    </tr>`).join('');
+  document.getElementById('modal').classList.add('on');
+}
+function closeM(){document.getElementById('modal').classList.remove('on');}
+function closeMOv(e){if(e.target===document.getElementById('modal'))closeM();}
+function markStatus(s){
+  if(!curModal)return;
+  ST.status[curModal]=s;sv();renderGrid();updateProg();
+  renderGrid();
+  closeM();
+}
+
+// ── SEARCH ──
+function handleSearch(){
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  document.getElementById('sClear').style.display=q?'block':'none';
+  document.getElementById('sIcon').style.display=q?'none':'block';
+  if(!q){document.getElementById('searchResults').style.display='none';return;}
+  const res=[];
+  DATA.forEach(d=>{
+    // match root
+    if(d.root.toLowerCase().includes(q)||d.zh.includes(q)){
+      res.push({type:'root',word:d.root,zh:d.zh,ipa:d.ipa,cat:d.cat,id:d.id});
+    }
+    // match derivs
+    d.derivs.forEach(([w,zh,ipa])=>{
+      if(w.toLowerCase().includes(q)||zh.includes(q)){
+        res.push({type:'word',word:w,zh,ipa,cat:d.cat,id:d.id,root:d.root});
+      }
+    });
+  });
+  const sr=document.getElementById('searchResults');
+  if(!res.length){sr.innerHTML='<div class="sr-item"><span style="color:var(--dim);font-size:13px">找不到相關字根或單字</span></div>';sr.style.display='block';return;}
+  sr.innerHTML=res.slice(0,14).map(r=>`
+    <div class="sr-item" onclick="${r.type==='root'?`openMFromSearch('${r.id}')`:``}${r.type==='word'?`openMFromSearch('${r.id}')`:``}">
+      <div style="flex:1">
+        <div class="sr-word" style="color:${catColor(r.cat)}">${r.word}</div>
+        <div class="sr-sub">${r.ipa?r.ipa+' · ':''}<span style="color:var(--gold)">${r.zh}</span>${r.type==='word'?` · 字根:${r.root}`:''}</div>
+      </div>
+      <button class="sr-speak" onclick="event.stopPropagation();speak('${r.word.replace(/'/g,"\\'")}')">🔊</button>
+      <span class="sr-badge" style="background:${catColor(r.cat)}22;color:${catColor(r.cat)}">${CAT_LABEL[r.cat]}</span>
+    </div>`).join('');
+  sr.style.display='block';
+}
+function openMFromSearch(id){
+  document.getElementById('searchResults').style.display='none';
+  openModal(id);
+}
+function showSR(){if(document.getElementById('searchInput').value)handleSearch();}
+function clearSearch(){document.getElementById('searchInput').value='';document.getElementById('searchResults').style.display='none';document.getElementById('sClear').style.display='none';document.getElementById('sIcon').style.display='block';}
+document.addEventListener('click',e=>{if(!e.target.closest('.sw'))document.getElementById('searchResults').style.display='none';});
+
+// ── FLASHCARD ──
+function startFC(){
+  fcWords=shuffleArr([...DATA]);fcIdx=0;fcOK=0;fcNG=0;fcFlipped=false;
+  document.getElementById('fcResult').style.display='none';
+  document.getElementById('fcCard').style.display='';
+  document.getElementById('fcBtns').style.display='none';
+  document.getElementById('fcCard').classList.remove('flip');
+  renderFC();
+}
+function renderFC(){
+  if(fcIdx>=fcWords.length){showFCResult();return;}
+  const d=fcWords[fcIdx];
+  const pct=fcIdx/fcWords.length*100;
+  document.getElementById('fcBar').style.width=pct+'%';
+  document.getElementById('fcCtr').textContent=`第 ${fcIdx+1} / ${fcWords.length} 張`;
+  document.getElementById('fcSeen').textContent=fcIdx;
+  document.getElementById('fcOK').textContent=fcOK;
+  document.getElementById('fcNG').textContent=fcNG;
+  const color=catColor(d.cat);
+  document.getElementById('fcBadge').textContent=d.root+'='+d.zh;
+  document.getElementById('fcBadge').style.cssText=`background:${color}22;color:${color}`;
+  document.getElementById('fcBadge2').textContent=d.root+'='+d.zh;
+  document.getElementById('fcBadge2').style.cssText=`background:${color}22;color:${color}`;
+  document.getElementById('fcWord').textContent=d.root;
+  document.getElementById('fcWord2').textContent=d.root;
+  document.getElementById('fcIpa').textContent=d.ipa||'';;
+  document.getElementById('fcZh').textContent=d.zh;
+  document.getElementById('fcMem').textContent=d.memory||'';;
+  document.getElementById('fcCard').classList.remove('flip');
+  fcFlipped=false;document.getElementById('fcBtns').style.display='none';
+}
+function flipFC(){
+  document.getElementById('fcCard').classList.toggle('flip');
+  fcFlipped=!fcFlipped;
+  document.getElementById('fcBtns').style.display=fcFlipped?'flex':'none';
+  if(fcFlipped)speak(document.getElementById('fcWord').textContent);
+}
+function markFC(ok){
+  if(ok)fcOK++;else{fcNG++;fcWords.push(fcWords[fcIdx]);}
+  fcIdx++;ST.studied++;sv();renderFC();
+}
+function skipFC(){fcIdx++;renderFC();}
+function showFCResult(){
+  document.getElementById('fcResult').style.display='block';document.getElementById('fcCard').style.display='none';
+  const pct=fcOK/(fcOK+fcNG)*100||0;
+  document.getElementById('fcStars').textContent=pct>=90?'⭐⭐⭐':pct>=70?'⭐⭐':'⭐';
+  document.getElementById('fcScore').textContent=`記住 ${fcOK} 個`;
+  document.getElementById('fcMsg').textContent=pct>=90?'醫學字根全制霸！':pct>=70?'很好！繼續鞏固。':'多看幾遍，字根記憶法是關鍵！';
+}
+
+// ── QUIZ ──
+let qMode='all';
+function setQMode(el,m){qMode=m;document.querySelectorAll('.qwrap .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');startQuiz();}
+function startQuiz(){
+  const pool=qMode==='all'?DATA:DATA.filter(d=>d.cat===qMode);
+  if(pool.length<4){document.getElementById('quizCard').innerHTML='<p style="color:var(--dim);padding:30px;text-align:center">請選其他類別</p>';return;}
+  qzData=shuffleArr([...pool]).slice(0,Math.min(20,pool.length));
+  qzIdx=0;qzC=0;qzW=0;qzAnsed=false;comboN=0;
+  document.getElementById('quizResult').style.display='none';
+  document.getElementById('quizCard').style.display='';
+  renderQ();
+}
+function renderQ(){
+  if(qzIdx>=qzData.length){showQResult();return;}
+  qzAnsed=false;
+  const d=qzData[qzIdx];const pool=qMode==='all'?DATA:DATA.filter(x=>x.cat===qMode);
+  document.getElementById('qC').textContent=qzC;document.getElementById('qW').textContent=qzW;document.getElementById('qT').textContent=qzIdx;
+  document.getElementById('qBar').style.width=(qzIdx/qzData.length*100)+'%';
+  document.getElementById('qNext').style.display='none';
+  // quiz type
+  const t=qzIdx%3;
+  let q,correct,opts;
+  if(t===0){
+    q=d.root;document.getElementById('qSub').textContent='這個字根是什麼意思？';
+    correct=d.zh;
+    opts=shuffleArr([d,...shuffleArr(pool.filter(x=>x.id!==d.id)).slice(0,3)]).map(x=>x.zh);
+  } else if(t===1){
+    q=d.zh;document.getElementById('qSub').textContent='這個中文對應哪個字根？';
+    correct=d.root;
+    opts=shuffleArr([d,...shuffleArr(pool.filter(x=>x.id!==d.id)).slice(0,3)]).map(x=>x.root);
+  } else {
+    const deriv=d.derivs[0];
+    q=deriv[0];document.getElementById('qSub').textContent='這個醫學詞彙是什麼意思？';
+    correct=deriv[1];
+    const others=shuffleArr(pool.filter(x=>x.id!==d.id)).slice(0,3).map(x=>x.derivs[0][1]);
+    opts=shuffleArr([correct,...others]);
+  }
+  document.getElementById('qQ').textContent=q;
+  document.getElementById('qOpts').innerHTML=opts.map(o=>{
+    const esc=o.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+    const ec=correct.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+    return `<button class="qopt" onclick="ansQ(this,'${esc}','${ec}','${q.replace(/'/g,"\\'")}')">${o}</button>`;
+  }).join('');
+}
+function ansQ(btn,chosen,correct,qword){
+  if(qzAnsed)return;qzAnsed=true;
+  const ok=chosen===correct;
+  document.querySelectorAll('.qopt').forEach(b=>{b.disabled=true;if(b===btn)b.classList.add(ok?'ok':'bad');else if(b.textContent===correct)b.classList.add('ok');});
+  if(ok){qzC++;comboN++;showCombo();}else{qzW++;comboN=0;}
+  document.getElementById('qNext').style.display='inline-block';
+  speak(qword);ST.studied++;sv();
+}
+function nextQ(){qzIdx++;renderQ();}
+function showCombo(){
+  if(comboN<3)return;
+  const b=document.getElementById('comboBadge');
+  b.textContent=`🔥 ${comboN}連對！`;b.style.display='block';
+  clearTimeout(comboTimer);comboTimer=setTimeout(()=>b.style.display='none',1400);
+}
+function showQResult(){
+  document.getElementById('quizResult').style.display='block';document.getElementById('quizCard').style.display='none';
+  const pct=qzC/(qzC+qzW)*100||0;
+  document.getElementById('qStars').textContent=pct>=90?'⭐⭐⭐':pct>=70?'⭐⭐':'⭐';
+  document.getElementById('qScore').textContent=`${qzC}/${qzC+qzW}`;
+  document.getElementById('qMsg').textContent=pct>=90?'醫學字根完全掌握！🎉':pct>=70?'很棒！繼續加油！':'再多練幾次，字根記憶法很有幫助！';
+}
+
+// ── PROGRESS ──
+function updateProg(){
+  const cats=['organ','immune','biochem','clinical','prefix','suffix'];
+  const known=Object.values(ST.status).filter(s=>s==='known').length;
+  const learning=Object.values(ST.status).filter(s=>s==='learning').length;
+  document.getElementById('stTotal').textContent=DATA.length;
+  document.getElementById('stKnown').textContent=known;
+  document.getElementById('stLearn').textContent=learning;
+  document.getElementById('stPct').textContent=Math.round(known/DATA.length*100)+'%';
+  cats.forEach(cat=>{
+    const items=DATA.filter(d=>d.cat===cat);
+    const kn=items.filter(d=>ST.status[d.id]==='known').length;
+    const pct=items.length?Math.round(kn/items.length*100):0;
+    const pb=document.getElementById('pb-'+cat);const pt=document.getElementById('pt-'+cat);
+    if(pb)pb.style.width=pct+'%';if(pt)pt.textContent=pct+'%';
+  });
+}
+
+function shuffleArr(a){return a.sort(()=>Math.random()-.5);}
+</script>
+
+</body></html>
